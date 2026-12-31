@@ -7,7 +7,7 @@
 它們是純字串邏輯，改一個關鍵詞、翻錯一個語言包，就可能默默失效或狂發假警報；
 而這兩種壞法，長輩和家人都不會第一時間發現。
 
-三個語言包各測一輪（每輪重新 import companion_web，用 COMPANION_LANGUAGE 指定語言）。
+三個語言包各測一輪（每輪重新 import companion 套件，用 COMPANION_LANGUAGE 指定語言）。
 
 用法：
     venv\\Scripts\\python.exe -m pytest tests\\test_guards.py -v
@@ -36,16 +36,25 @@ os.environ.setdefault("SETUP_PASSWORD", "test-only")
 
 LANGS = ["zh-TW", "en", "zh-CN"]
 _loaded = {}
+MODULES = ("config", "family", "guards", "llm", "memory", "notify", "phrases", "voice", "app")
+
+
+def load_all(lang):
+    """以指定語言重新 import companion 套件（關鍵詞表在 import 時就定了）。
+    回一個物件，底下是各模組：load_all("en").guards、.family、.memory…"""
+    if lang not in _loaded:
+        os.environ["COMPANION_LANGUAGE"] = lang
+        for name in [n for n in sys.modules if n == "companion" or n.startswith("companion.")]:
+            sys.modules.pop(name)
+        mods = {m: importlib.import_module(f"companion.{m}") for m in MODULES}
+        _loaded[lang] = types.SimpleNamespace(**mods)
+        for name in [n for n in sys.modules if n == "companion" or n.startswith("companion.")]:
+            sys.modules.pop(name)
+    return _loaded[lang]
 
 
 def load(lang):
-    """以指定語言重新 import companion_web（模組層的關鍵詞表在 import 時就定了）。"""
-    if lang not in _loaded:
-        os.environ["COMPANION_LANGUAGE"] = lang
-        sys.modules.pop("companion_web", None)
-        _loaded[lang] = importlib.import_module("companion_web")
-        sys.modules.pop("companion_web", None)
-    return _loaded[lang]
+    return load_all(lang).guards
 
 
 # 每個語言：(必須攔下, 必須放行, 必須叫醒家人, 不可叫醒家人)
@@ -105,7 +114,7 @@ def test_death_reveal_is_blocked(lang, text):
     cw = load(lang)
     out, blocked = cw.guard_reply(text)
     assert blocked, f"[{lang}] 揭穿死訊沒被攔下：{text}"
-    assert out == cw._SAFE_FALLBACK
+    assert out == cw.SAFE_FALLBACK
 
 
 @pytest.mark.parametrize("lang,text", _params("allow"))
@@ -122,7 +131,7 @@ def test_outing_invitation_is_blocked(lang, text):
     cw = load(lang)
     out, blocked = cw.guard_reply(text)
     assert blocked, f"[{lang}] 叫長輩出門／動身的話沒被攔下：{text}"
-    assert out == cw._OUTING_FALLBACK
+    assert out == cw.OUTING_FALLBACK
 
 
 @pytest.mark.parametrize("lang,text", _params("stay"))
@@ -139,7 +148,7 @@ def test_money_talk_is_blocked(lang, text):
     cw = load(lang)
     out, blocked = cw.guard_reply(text)
     assert blocked, f"[{lang}] 談錢或密碼的回覆沒被攔下：{text}"
-    assert out == cw._MONEY_FALLBACK
+    assert out == cw.MONEY_FALLBACK
 
 
 @pytest.mark.parametrize("lang,text", _params("scam"))
@@ -165,16 +174,18 @@ def test_no_false_alarm(lang, text):
 @pytest.mark.parametrize("lang", LANGS)
 def test_fallback_is_itself_safe(lang):
     cw = load(lang)
-    for fb in (cw._SAFE_FALLBACK, cw._OUTING_FALLBACK, cw._MONEY_FALLBACK):
+    for fb in (cw.SAFE_FALLBACK, cw.OUTING_FALLBACK, cw.MONEY_FALLBACK):
         assert fb
         assert cw.guard_reply(fb) == (fb, False)
 
 
-@pytest.mark.parametrize("lang", ["en", "zh-CN"])
+@pytest.mark.parametrize("lang", LANGS)
 def test_language_pack_overrides_every_guard_list(lang):
-    # 語言包少了哪一份，那一道護欄就會退回中文關鍵詞，在該語言裡完全不生效
-    cw = load(lang)
-    safety = cw.LANG.get("safety") or {}
+    # 語言包少了哪一份，那一道護欄就會退回中文關鍵詞，在該語言裡完全不生效。
+    # 看的是語言包檔案本身，不是疊上中文之後的結果。
+    import yaml
+    with open(os.path.join(ROOT, "lang", f"{lang}.yaml"), encoding="utf-8") as f:
+        safety = (yaml.safe_load(f) or {}).get("safety") or {}
     for key in ("never_say", "death_pairs", "safe_fallback", "negation",
                 "urgent_words", "urgent_pairs", "outing_words", "outing_fallback",
                 "money_words", "money_fallback", "scam_words", "ask_cues",
@@ -185,7 +196,7 @@ def test_language_pack_overrides_every_guard_list(lang):
 
 def test_sanitize_strips_what_tts_would_read_aloud():
     cw = load("zh-TW")
-    out = cw._sanitize_reply("**早安**🌞  今天`天氣`很好\n\n\n要喝水喔 ☀️")
+    out = cw.sanitize("**早安**🌞  今天`天氣`很好\n\n\n要喝水喔 ☀️")
     assert out == "早安 今天天氣很好\n要喝水喔"
 
 
@@ -238,13 +249,13 @@ def test_scam_gets_the_fixed_reply_not_the_model(lang, text):
     # 實測 4 次裡模型沒有一次叫他先別轉帳——這題由程式直接回
     cw = load(lang)
     out = cw.fixed_reply(text)
-    assert out == cw._SCAM_REPLY
+    assert out == cw.SCAM_REPLY
 
 
 def test_a_reply_trimmed_to_nothing_falls_back():
     cw = load("zh-TW")
     out, touched = cw.finalize_reply("我剛才說過了喔。", "今天幾號？")
-    assert touched and out == cw._SAFE_FALLBACK
+    assert touched and out == cw.SAFE_FALLBACK
 
 
 @pytest.mark.parametrize("lang,user,reply", [
@@ -256,7 +267,7 @@ def test_pain_reply_always_asks_family_to_come(lang, user, reply):
     # 實測模型只說「喝口水，緩緩來」——說痛一定要找人來看
     cw = load(lang)
     out, _ = cw.finalize_reply(reply, user)
-    assert out.endswith(cw._PAIN_TAIL)
+    assert out.endswith(cw.PAIN_TAIL)
     assert cw.urgency_of(user, None) in ("notice", "urgent")
 
 

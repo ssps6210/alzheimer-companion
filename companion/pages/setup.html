@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陪伴系統 · 家人設定台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:#1e2430;font-family:'Microsoft JhengHei','Noto Sans TC',system-ui,sans-serif;line-height:1.55}
+header{background:#26418f;color:#fff;padding:18px 20px}
+header .t{font-size:20px;font-weight:800}
+header .s{font-size:13px;opacity:.85;margin-top:2px}
+main{max-width:820px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 3px rgba(20,30,60,.08)}
+h2{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
+.hint{color:#7a8494;font-size:13px;margin:0 0 14px}
+.muted{color:#7a8494;font-size:13px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700}
+.ok{background:#dcfce7;color:#166534}.bad{background:#fee2e2;color:#991b1b}.warn{background:#fef3c7;color:#92400e}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef0f4;flex-wrap:wrap}
+.row:first-child{border-top:none}
+.ph-text{flex:1;min-width:220px;font-size:15px}
+.ph-trig{font-size:12px;color:#98a2b3;margin-top:2px}
+input[type=file]{font-size:13px;max-width:180px}
+input[type=text]{padding:9px 11px;border:1px solid #d3d9e3;border-radius:10px;font-size:14px;background:#fbfcfe}
+input[type=text]:focus{outline:none;border-color:#26418f}
+button{background:#26418f;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:.12s}
+button:hover{background:#1c3272}button:active{transform:scale(.97)}
+button.sm{padding:6px 11px;font-size:13px}
+button.ghost{background:#eef1f8;color:#26418f}
+button.ghost:hover{background:#dfe5f3}
+button:disabled{background:#b6bdc9;cursor:default}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.note{font-size:13px;color:#3a4658;background:#eef4ff;border-radius:10px;padding:11px 13px;margin-top:10px}
+.field{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.turn{padding:7px 0;border-top:1px solid #f1f3f7;font-size:14px}
+.turn:first-child{border-top:none}
+.who{font-weight:700;margin-right:6px}
+.who.u{color:#b45309}.who.a{color:#26418f}
+.sumbox{background:#f7f9fc;border-radius:10px;padding:12px 14px;font-size:14px;white-space:pre-wrap}
+a.link{color:#26418f;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="t">🛠 家人設定台</div>
+  <div class="s">給家人／照顧者使用 —— 這不是爺爺看的畫面</div>
+</header>
+<main>
+
+<div class="card">
+  <h2>📊 系統狀態</h2>
+  <div class="badges" id="status">檢查中…</div>
+  <div id="keyWarn"></div>
+  <div style="margin-top:12px"><a class="link" href="/" target="_blank">→ 開啟爺爺的畫面（Companion）</a></div>
+  <div class="field" style="margin-top:12px">
+    <input type="text" id="thisUrl" readonly style="flex:1;min-width:200px;background:#f7f9fc" value="讀取中…">
+    <button class="ghost sm" onclick="copyThisUrl()" id="copyUrlBtn">📋 複製網址</button>
+  </div>
+  <p class="hint" style="margin:6px 0 0">在平板的 App 開「輸入電腦網址」，按貼上、或用「📷 掃碼連線」掃下面這個 QR。</p>
+  <div style="margin-top:10px;text-align:center">
+    <img src="/setup/qr" alt="QR code" width="150" height="150"
+         style="border-radius:10px;background:#fff;padding:6px;box-shadow:0 1px 3px rgba(20,30,60,.12)"
+         onerror="this.style.display='none';document.getElementById('qrFallback').style.display='block'">
+    <p id="qrFallback" class="muted" style="display:none">QR 功能未啟用（伺服器缺 qrcode 套件），用上面「複製網址」就好</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>① 🎙 設定陪伴聲音（音色）</h2>
+  <p class="hint"><b>第一次使用先做這個。</b>上傳一段<b>清楚、安靜、連續 10–30 秒</b>的人聲，長輩之後就會聽到「這個聲音」回應他。語氣一致比錄很長更重要（系統只取最好的約 24 秒）。支援 wav / mp3 / m4a。<br>逐字稿可<b>留空</b>——系統會自動辨識；填了更準。</p>
+  <div class="note" style="background:#fff7ed;color:#9a3412;margin-bottom:12px">
+    🛡️ <b>防止聲音被冒用</b>：錄音的<b>最開頭</b>，請本人先清楚唸這一句同意聲明，接著再自然說話——<br>
+    <b style="font-size:15px">「我同意用我的聲音陪伴家人」</b><br>
+    <span style="font-size:12px">同意句就在同一段錄音裡，代表「這個聲音的本人」確實同意。系統聽到才會設定。<br>另外，所有生成的語音都會打上聽不見的 AI 浮水印，事後可以驗證「這段是 AI 合成的，不是本人說的」。</span>
+  </div>
+  <div class="field">
+    <input type="file" id="voiceFile" accept="audio/*">
+    <input type="text" id="voiceText" placeholder="（選填）這段錄音說了什麼" style="flex:1;min-width:200px">
+    <button onclick="setVoice()" id="vbtn">設為陪伴聲音</button>
+  </div>
+  <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;color:#3a4658;cursor:pointer">
+    <input type="checkbox" id="consentChk" style="margin-top:3px">
+    <span>我確認我是這個聲音的<b>本人</b>，或已取得本人同意，僅用於陪伴長輩。</span>
+  </label>
+  <div id="voiceMsg" class="note" style="display:none"></div>
+  <p class="hint" style="margin-top:14px">捐聲的家人改變心意、或家人決定不再用這個聲音（包括本人過世後），按這裡就會刪掉參考音與同意紀錄，之後改用通用聲音。</p>
+  <button class="ghost sm" onclick="revokeVoice()">🗑 撤回這個聲音</button>
+</div>
+
+<div class="card">
+  <h2>② 🗣 爺爺的說話方式</h2>
+  <p class="hint">「按住說話」＝按著講、放開送出（最不會誤觸）。「自動說話」＝點一下就開始，講完自動送出、小幫手回覆後自動再聽，適合手腳不方便、不好一直按的長輩。這裡設的是爺爺畫面的<b>預設</b>；爺爺畫面上也有小切換可自己換。</p>
+  <div class="field">
+    <button id="modeHold" onclick="setMode('hold')">按住說話</button>
+    <button id="modeAuto" onclick="setMode('auto')">自動說話（連續對話）</button>
+    <span class="muted" id="modeNow"></span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>③ 📷 爺爺的老照片 <span class="muted" id="photoCount"></span></h2>
+  <p class="hint">爺爺畫面沒在說話時，會慢慢輪播這些照片（懷舊療法，安撫情緒）。可一次選多張，jpg / png / webp，單張上限 20MB。</p>
+  <div class="field">
+    <input type="file" id="photoFiles" accept="image/*" multiple>
+    <button onclick="uploadPhotos()" id="photoBtn">上傳照片</button>
+  </div>
+  <div id="photoMsg" class="note" style="display:none"></div>
+  <div id="photoGrid" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"></div>
+</div>
+
+<div class="card">
+  <h2>🔊 試聽現在的聲音</h2>
+  <p class="hint">打一句話，聽聽爺爺會聽到什麼樣的聲音（開放對話用的克隆聲；克隆未啟用時是通用聲）。</p>
+  <div class="field">
+    <input type="text" id="prevText" placeholder="例如：爺爺，該吃藥囉。" value="爺爺，今天天氣真好，要記得多喝水喔。" style="flex:1;min-width:220px">
+    <button onclick="preview()" id="pbtn">▶ 試聽</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>💬 固定句 <span class="muted" id="phCount"></span></h2>
+  <p class="hint">爺爺常說的話 → 播放家人的真聲，秒回。每句可上傳一段家人錄音（wav / mp3），上傳後立即生效。綠點=已有錄音。</p>
+  <div id="phrases">載入中…</div>
+  <div style="margin-top:12px"><button class="ghost sm" onclick="loadPhrases()">🔄 重新整理</button></div>
+</div>
+
+<div class="card">
+  <h2>🏠 家庭事實表</h2>
+  <p class="hint">寫下確定為真的事：家人是誰、東西放哪、作息、他的故事、近期的事、什麼能讓他安心。小幫手只在爺爺問到時才用，不會主動提、也不會考他。<b>沒寫的事它就說不知道</b>，不會亂編。</p>
+  <p class="hint"><b>喪親固定回答</b>（bereavement）：爺爺找已過世的家人時，每次都用你們家決定好的同一句回答，不讓 AI 每次臨場編不同的說法。要寫清楚是誰決定的（approved_by）。</p>
+  <textarea id="familyText" spellcheck="false" style="width:100%;min-height:320px;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.5;padding:10px;border:1px solid #d5dbe5;border-radius:8px;box-sizing:border-box"></textarea>
+  <div class="field" style="margin-top:10px">
+    <button onclick="saveFamily()" id="famBtn">儲存</button>
+    <span class="muted" id="famState"></span>
+  </div>
+  <div id="famMsg" class="note" style="display:none"></div>
+</div>
+
+<div class="card">
+  <h2>📈 爺爺最近常說的話 <span class="muted" id="patCount"></span></h2>
+  <p class="hint">看得出爺爺這陣子<b>在意什麼</b>、什麼時段最需要陪伴——例如一直問「要回家」，
+  也許是傍晚特別不安。<b>這是陪伴觀察，不是醫療診斷</b>，任何健康上的疑問請諮詢醫師。</p>
+  <div id="patterns">載入中…</div>
+  <div style="margin-top:12px"><button class="ghost sm" onclick="loadPatterns()">🔄 重新整理</button></div>
+</div>
+
+<div class="card">
+  <h2>📋 爺爺近況（對話記錄）</h2>
+  <p class="hint">最近聊了什麼、AI 幫忙記住的重點。方便家人了解爺爺狀況。</p>
+  <div id="summary" class="sumbox" style="display:none"></div>
+  <div id="history" style="margin-top:10px">載入中…</div>
+  <div style="margin-top:12px"><button class="ghost sm" onclick="loadHistory()">🔄 重新整理</button></div>
+</div>
+
+</main>
+<script>
+const player=new Audio();
+let lastBlobUrl=null;
+function play(url){
+  if(lastBlobUrl){URL.revokeObjectURL(lastBlobUrl);lastBlobUrl=null;}   // 試聽的 blob URL 不回收會累積佔記憶體
+  if(url.startsWith('blob:'))lastBlobUrl=url;
+  player.src=url; player.play().catch(()=>{});
+}
+
+function copyThisUrl(){
+  const el=document.getElementById('thisUrl'), btn=document.getElementById('copyUrlBtn');
+  const done=()=>{ const old=btn.textContent; btn.textContent='✅ 已複製'; setTimeout(()=>btn.textContent=old,1500); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(el.value).then(done).catch(()=>{ el.select(); document.execCommand('copy'); done(); });
+  } else {   // 舊瀏覽器 / 非 https 沒有 clipboard API 時的退路
+    el.select(); document.execCommand('copy'); done();
+  }
+}
+document.getElementById('thisUrl').value = location.origin + '/';
+
+async function loadStatus(){
+  const el=document.getElementById('status');
+  try{
+    const h=await (await fetch('/health')).json();
+    const b=(ok,t,warn)=>`<span class="badge ${ok?'ok':(warn?'warn':'bad')}">${ok?'✓':'✕'} ${t}</span>`;
+    el.innerHTML =
+      b(h.whisper&&h.whisper.loaded,'語音辨識')+
+      b(h.llm&&h.llm.ok,'大腦')+
+      b(h.voice&&h.voice.ok,'克隆聲音'+((h.voice&&h.voice.ok)?'':'（未啟用·用通用聲）'),true)+
+      (h.voice&&h.voice.ok?b(h.voice.watermark,'AI浮水印'+(h.voice.watermark?'':'（未啟用）'),true):'')+
+      b(h.phrases>0,'固定句 '+h.phrases+' 句',true);
+    const kw=document.getElementById('keyWarn');
+    if(kw){
+      kw.innerHTML = (h.llm_key_set===false)
+        ? '<div class="note" style="background:#fee2e2;color:#991b1b;margin-top:10px">⚠ <b>尚未設定大腦（LLM）金鑰</b>：請到專案資料夾的 <b>.env</b> 填入 <b>'+(h.llm_key_env||'你的 API key')+'</b>，大腦才會回應。<br><span style="font-size:12px">預設用 NVIDIA Nemotron（<b>build.nvidia.com</b> 免費申請）；也可改用任何 OpenAI 相容的 LLM——改 <b>conf.yaml</b> 的 <code>llm.base_url / model / api_key_env</code> 即可。</span></div>'
+        : '';
+    }
+  }catch(e){ el.innerHTML='<span class="badge bad">✕ 無法連線到伺服器</span>'; }
+}
+async function preview(){
+  const t=document.getElementById('prevText').value.trim(); const btn=document.getElementById('pbtn');
+  if(!t)return; btn.disabled=true; btn.textContent='合成中…';
+  try{
+    const fd=new FormData(); fd.append('text',t);
+    const res=await fetch('/setup/tts-preview',{method:'POST',body:fd});
+    if(res.ok){ play(URL.createObjectURL(await res.blob())); } else { alert('合成失敗'); }
+  }catch(e){ alert('失敗：'+e); }
+  btn.disabled=false; btn.textContent='▶ 試聽';
+}
+async function setVoice(){
+  const f=document.getElementById('voiceFile').files[0];
+  const txt=document.getElementById('voiceText').value.trim();
+  const consent=document.getElementById('consentChk').checked;
+  const msg=document.getElementById('voiceMsg'); const btn=document.getElementById('vbtn');
+  if(!f){ msg.style.display='block'; msg.textContent='請先選一個音檔'; return; }
+  if(!consent){ msg.style.display='block'; msg.innerHTML='請先勾選同意聲明（確認你是本人或已取得本人同意）。'; return; }
+  btn.disabled=true; btn.textContent='處理中…（辨識+套用，約 10-30 秒）';
+  const fd=new FormData(); fd.append('audio',f); fd.append('ref_text',txt); fd.append('consent',consent?'1':'');
+  try{
+    const r=await (await fetch('/setup/set-voice',{method:'POST',body:fd})).json();
+    msg.style.display='block';
+    msg.innerHTML = r.ok
+      ? '✅ 已設為陪伴聲音'+(r.reloaded?'（已即時套用）':'（Qwen 未在跑，下次啟動生效）')+'。<br>逐字稿：「'+((r.ref_text||'').slice(0,40)||'(空)')+'」<br>→ 到上面「試聽現在的聲音」聽聽看。'
+      : ('⚠ '+(r.detail||'失敗'));
+    loadStatus();
+  }catch(e){ msg.style.display='block'; msg.textContent='失敗：'+e; }
+  btn.disabled=false; btn.textContent='設為陪伴聲音';
+}
+async function loadPhrases(){
+  const box=document.getElementById('phrases');
+  try{
+    const ps=await (await fetch('/setup/phrases')).json();
+    document.getElementById('phCount').textContent='（'+ps.filter(p=>p.has_audio).length+'/'+ps.length+' 已錄）';
+    box.innerHTML = ps.map(p=>`
+      <div class="row">
+        <span class="dot" style="background:${p.has_audio?'#16a34a':'#d1d5db'}"></span>
+        <div class="ph-text">${p.text||'(無文字)'}<div class="ph-trig">聽到「${(p.triggers||[]).join('、')}」就回這句 · ${p.file}${p.alert==='urgent'?' · 🚨緊急通報(出聲)':(p.alert?' · ⚠️留意通報(靜音)':'')}</div></div>
+        ${p.has_audio?`<button class="ghost sm" onclick="play('/setup/phrase-audio/'+encodeURIComponent('${p.file}')+'?t='+Date.now())">▶ 播放</button>`:''}
+        <input type="file" accept="audio/*" id="f_${p.file}">
+        <button class="sm" onclick="upPhrase('${p.file}')">上傳</button>
+      </div>`).join('');
+  }catch(e){ box.textContent='載入失敗：'+e; }
+}
+async function upPhrase(file){
+  const inp=document.getElementById('f_'+file); const f=inp.files[0];
+  if(!f){ alert('請先選音檔'); return; }
+  const fd=new FormData(); fd.append('file',file); fd.append('audio',f);
+  try{ await fetch('/setup/upload-phrase',{method:'POST',body:fd}); await loadPhrases(); await loadStatus(); }
+  catch(e){ alert('上傳失敗：'+e); }
+}
+async function loadPatterns(){
+  const box=document.getElementById('patterns');
+  try{
+    const d=await (await fetch('/setup/patterns')).json();
+    const items=d.items||[];
+    document.getElementById('patCount').textContent = d.total_week? '（近七天 '+d.total_week+' 次）' : '';
+    if(!items.length){ box.innerHTML='<span class="muted">還沒有足夠的對話記錄。</span>'; return; }
+    const max=Math.max(...items.map(i=>i.week));
+    box.innerHTML = items.map(i=>`
+      <div class="row">
+        <div class="ph-text">${i.text}
+          <div class="ph-trig">近七天 ${i.week} 次${i.today? ' · 今天 '+i.today+' 次':''}</div>
+        </div>
+        <div style="flex:0 0 120px;background:#eef1f8;border-radius:6px;height:10px;overflow:hidden">
+          <div style="width:${Math.round(i.week/max*100)}%;height:100%;background:#26418f"></div>
+        </div>
+      </div>`).join('');
+    const bt=d.by_time||{};
+    const tmax=Math.max(1,...Object.values(bt));
+    box.innerHTML += '<div style="margin-top:14px;font-size:13px;color:#7a8494">說話最多的時段（近七天）</div>'
+      + Object.entries(bt).map(([k,v])=>`
+        <div class="row" style="padding:6px 0">
+          <div style="flex:0 0 110px;font-size:13px">${k}</div>
+          <div style="flex:1;background:#eef1f8;border-radius:6px;height:10px;overflow:hidden">
+            <div style="width:${Math.round(v/tmax*100)}%;height:100%;background:#b45309"></div>
+          </div>
+          <div class="muted" style="flex:0 0 40px;text-align:right">${v}</div>
+        </div>`).join('');
+  }catch(e){ box.innerHTML='<span class="muted">載入失敗</span>'; }
+}
+async function loadHistory(){
+  const sb=document.getElementById('summary'), hb=document.getElementById('history');
+  try{
+    const d=await (await fetch('/setup/history')).json();
+    if(d.summary){ sb.style.display='block'; sb.textContent='🧠 記住的重點：\n'+d.summary; } else { sb.style.display='none'; }
+    const r=d.recent||[];
+    hb.innerHTML = r.length? r.map(m=>`<div class="turn"><span class="who ${m.role==='user'?'u':'a'}">${m.role==='user'?'爺爺':'陪伴'}</span>${m.content}</div>`).join('') : '<div class="muted">還沒有對話記錄。</div>';
+  }catch(e){ hb.textContent='載入失敗：'+e; }
+}
+async function loadMode(){ try{ const d=await (await fetch('/setup/talk-mode')).json(); paintModeBtns(d.talk_mode); }catch(e){} }
+async function loadPhotoGrid(){
+  const grid=document.getElementById('photoGrid');
+  try{
+    const urls=await (await fetch('/photos')).json();
+    document.getElementById('photoCount').textContent = urls.length? `（${urls.length} 張）` : '';
+    grid.innerHTML = urls.length ? urls.map(u=>`
+      <div style="position:relative;width:96px;height:96px">
+        <img src="${u}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid #eef0f4">
+        <button class="sm ghost" onclick="deletePhoto('${decodeURIComponent(u.split('/').pop())}')" style="position:absolute;top:4px;right:4px;padding:1px 7px;font-size:12px;box-shadow:0 1px 3px rgba(20,30,60,.25)">✕</button>
+      </div>`).join('') : '<span class="muted">還沒有照片，爺爺畫面會顯示暖色占位。</span>';
+  }catch(e){ grid.innerHTML='<span class="muted">載入失敗</span>'; }
+}
+async function uploadPhotos(){
+  const files=document.getElementById('photoFiles').files;
+  const msg=document.getElementById('photoMsg'), btn=document.getElementById('photoBtn');
+  if(!files.length){ msg.style.display='block'; msg.textContent='請先選照片'; return; }
+  btn.disabled=true;
+  let ok=0, fail=0;
+  for(let i=0;i<files.length;i++){
+    btn.textContent = `上傳中…（${i+1}/${files.length}）`;
+    const fd=new FormData(); fd.append('photo', files[i]);
+    try{
+      const r=await (await fetch('/setup/upload-photo',{method:'POST',body:fd})).json();
+      if(r.ok) ok++; else fail++;
+    }catch(e){ fail++; }
+  }
+  msg.style.display='block';
+  msg.textContent = fail ? `完成：${ok} 張成功、${fail} 張失敗（格式需 jpg/png/webp，單張上限 20MB）` : `✅ ${ok} 張照片已上傳`;
+  document.getElementById('photoFiles').value='';
+  btn.disabled=false; btn.textContent='上傳照片';
+  loadPhotoGrid();
+}
+async function deletePhoto(fname){
+  if(!confirm('刪除這張照片？')) return;
+  const fd=new FormData(); fd.append('fname', fname);
+  try{ await fetch('/setup/delete-photo',{method:'POST',body:fd}); }catch(e){}
+  loadPhotoGrid();
+}
+function paintModeBtns(m){
+  document.getElementById('modeHold').className = m==='hold'?'':'ghost';
+  document.getElementById('modeAuto').className = m==='auto'?'':'ghost';
+  document.getElementById('modeNow').textContent = '目前預設：'+(m==='auto'?'自動說話':'按住說話');
+}
+async function setMode(m){
+  try{ const fd=new FormData(); fd.append('mode',m);
+    const d=await (await fetch('/setup/talk-mode',{method:'POST',body:fd})).json(); paintModeBtns(d.talk_mode);
+  }catch(e){ alert('設定失敗：'+e); }
+}
+async function revokeVoice(){
+  if(!confirm('確定要撤回目前的克隆聲音嗎？參考音與同意紀錄會被刪除，之後改用通用聲音。'))return;
+  const m=document.getElementById('voiceMsg'); m.style.display='block';
+  try{
+    const d=await (await fetch('/setup/revoke-voice',{method:'POST'})).json();
+    m.textContent = d.removed&&d.removed.length ? '✅ 已撤回，克隆聲音停用。' : (d.message||'目前沒有設定克隆聲音');
+    loadStatus();
+  }catch(e){ m.textContent='撤回失敗：'+e; }
+}
+async function loadFamily(){
+  try{
+    const d=await (await fetch('/setup/family')).json();
+    document.getElementById('familyText').value=d.text||'';
+    document.getElementById('famState').textContent=d.exists?'':'（這是範本，改好按儲存才會生效）';
+  }catch(e){}
+}
+async function saveFamily(){
+  const m=document.getElementById('famMsg'), btn=document.getElementById('famBtn');
+  const fd=new FormData(); fd.append('text',document.getElementById('familyText').value);
+  btn.disabled=true; m.style.display='block'; m.textContent='儲存中…';
+  try{
+    const r=await fetch('/setup/family',{method:'POST',body:fd}); const d=await r.json();
+    m.textContent = r.ok ? `✅ 已儲存：${d.facts} 條事實、${d.bereavement} 則喪親固定回答` : ('✕ '+(d.detail||'儲存失敗'));
+    if(r.ok) document.getElementById('famState').textContent='';
+  }catch(e){ m.textContent='儲存失敗：'+e; }
+  btn.disabled=false;
+}
+loadStatus(); loadPhrases(); loadHistory(); loadMode(); loadPhotoGrid(); loadPatterns(); loadFamily();
+</script>
+</body>
+</html>

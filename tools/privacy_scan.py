@@ -31,7 +31,7 @@ FORBIDDEN_PATTERNS = [
     (r"^\.env\.", "環境變數變體"),
 ]
 # 明確放行：這些是刻意提供的範本
-ALLOWLIST = {".env.example", "conf.example.yaml", "conf.cpu.example.yaml"}
+ALLOWLIST = {".env.example", "conf.example.yaml"}
 
 # ── 二、依內容判定：金鑰樣式 ─────────────────────────────────────
 SECRET_PATTERNS = [

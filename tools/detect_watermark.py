@@ -8,7 +8,7 @@
 輸出 0~1 的機率；> 0.5 代表偵測到本專案的浮水印（即：AI 合成、非真人）。
 用途：向家人／機構證明「這確實是合成聲、不是本人親口說的」，降低被冒用詐騙的空間。
 
-需要（在 WSL 的 rvc_env 內）：pip install audioseal soundfile torch torchaudio
+需要（install.ps1 已裝好）：pip install audioseal soundfile torch torchaudio
 """
 import sys
 

@@ -60,8 +60,8 @@ venv\Scripts\python.exe -m pytest tests\test_guards.py
 ## 開發環境
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File install.ps1      # 有 NVIDIA 顯卡
-powershell -ExecutionPolicy Bypass -File install_cpu.ps1  # 沒有顯卡
+powershell -ExecutionPolicy Bypass -File install.ps1        # 自動偵測顯卡
+powershell -ExecutionPolicy Bypass -File install.ps1 -Cpu   # 有顯卡也裝 CPU 版聲音
 ```
 
 架構與各服務的角色見 [架構說明](docs/architecture.md)。
@@ -70,8 +70,7 @@ powershell -ExecutionPolicy Bypass -File install_cpu.ps1  # 沒有顯卡
 
 - [ ] `python tools/privacy_scan.py` 通過
 - [ ] 改過 persona / 固定句 / LLM 設定 → `tests\test_safety.py` 全綠
-- [ ] 改過護欄關鍵詞或 `lang/` → `pytest tests\test_guards.py` 全綠（CI 也會跑）
-- [ ] 改過 `companion_web.py` → `python -m py_compile companion_web.py` 通過
+- [ ] 改過 `companion/`、護欄關鍵詞或 `lang/` → `pytest tests\test_guards.py tests\test_care.py` 全綠（CI 也會跑）
 - [ ] 改過 Android → 讓 CI build 過（push 後看 Actions）
 - [ ] 說明「為什麼」，不只是「改了什麼」
 

@@ -53,7 +53,7 @@ import java.util.List;
  *
  * 伺服器網址「不寫死」：首次開啟會請你輸入（記在手機裡），所以同一個 APK 每個家庭都能用。
  * 連不上時（打錯 / 電腦沒開）會自動再跳出來讓你重填；同一個對話窗也會自動在區網找電腦
- * （後端用 mDNS 廣播自己，見 companion_web.py 的 _advertise_mdns），找到了就自動填好。
+ * （後端用 mDNS 廣播自己，見 companion/app.py 的 _advertise_mdns），找到了就自動填好。
  */
 public class MainActivity extends Activity {
 

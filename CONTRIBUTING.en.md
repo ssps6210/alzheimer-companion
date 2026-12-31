@@ -70,8 +70,8 @@ changing the defaults is not.
 ## Development setup
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File install.ps1      # with an NVIDIA GPU
-powershell -ExecutionPolicy Bypass -File install_cpu.ps1  # without one
+powershell -ExecutionPolicy Bypass -File install.ps1        # detects your GPU
+powershell -ExecutionPolicy Bypass -File install.ps1 -Cpu   # CPU voice even with a GPU
 ```
 
 Architecture and what each service does: [docs/architecture.md](docs/architecture.md).
@@ -80,8 +80,7 @@ Architecture and what each service does: [docs/architecture.md](docs/architectur
 
 - [ ] `python tools/privacy_scan.py` passes
 - [ ] Touched a persona, fixed phrases or LLM settings → `tests\test_safety.py` green
-- [ ] Touched guardrail keywords or `lang/` → `pytest tests\test_guards.py` green (CI runs it too)
-- [ ] Touched `companion_web.py` → `python -m py_compile companion_web.py` passes
+- [ ] Touched `companion/`, guardrail keywords or `lang/` → `pytest tests\test_guards.py tests\test_care.py` green (CI runs it too)
 - [ ] Touched Android → the CI build passes (check Actions after pushing)
 - [ ] Explain **why**, not only what changed
 

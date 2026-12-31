@@ -5,7 +5,7 @@
 但規定靠人記得，遲早會忘一次——而忘的那一次，代價由長輩承擔。
 
 兩道檢查：
-  1. 改到 companion_web.py、lang/、tests/ 的護欄檔 → 跑離線的 tests/test_guards.py
+  1. 改到 companion/、lang/、tests/ 的護欄檔 → 跑離線的 tests/test_guards.py
      （一秒左右，不需要模型）。紅燈就擋。
   2. 改到人設或情境（conf.example.yaml、lang/*.yaml、tests/safety_cases.yaml）→
      要求 tests/test_safety.py 對「現在這份內容」全綠過。test_safety.py 全過時
@@ -29,6 +29,7 @@ STAMP = os.path.join(ROOT, "tests", ".safety_stamp")
 
 GUARD_FILES = ("companion_web.py", "tests/test_guards.py", "tests/test_care.py",
                "family.example.yaml")
+GUARD_DIRS = ("companion/",)
 PERSONA_FILES = ("conf.example.yaml", "tests/safety_cases.yaml")
 
 
@@ -87,7 +88,8 @@ def run_offline_tests():
 def check(files):
     problems = []
     lang = any(f.startswith("lang/") and f.endswith(".yaml") for f in files)
-    if lang or any(f in GUARD_FILES or f in PERSONA_FILES for f in files):
+    if lang or any(f in GUARD_FILES or f in PERSONA_FILES or f.startswith(GUARD_DIRS)
+                   for f in files):
         err = run_offline_tests()
         if err:
             problems.append(err)

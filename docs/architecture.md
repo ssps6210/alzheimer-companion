@@ -21,20 +21,18 @@ flowchart TB
 
     subgraph HOME["🏠 Your computer · 你家的電腦 &nbsp;—&nbsp; personal data never leaves here"]
         direction TB
-        WEB["<b>companion_web.py</b> :8080<br/>serves the pages, orchestrates"]
+        WEB["<b>companion_web.py</b> :8080<br/>serves the pages, orchestrates<br/>(code in companion/)"]
         STT["<b>faster-whisper</b><br/>speech → text · local"]
-        GUARD["<b>Care guardrails</b><br/>urgency · never-say · no fabrication"]
+        GUARD["<b>Care guardrails</b><br/>companion/guards.py<br/>urgency · never-say · no fabrication"]
         PHR["<b>Fixed phrases</b><br/>the family's real recordings<br/>instant, no AI involved"]
-        TTS["<b>Voice cloning</b><br/>Qwen3-TTS GPU / XTTS CPU<br/>+ inaudible AI watermark"]
-        DATA[("voices · photos<br/>memory.json<br/>patterns.json<br/>consent records")]
-    end
-
-        LLM["<b>AI brain</b> · 大腦<br/>local model by default<br/>預設跑在這台電腦上"]
+        TTS["<b>voice_server.py</b> :50000<br/>Qwen3-TTS (GPU) or XTTS (CPU)<br/>+ inaudible AI watermark"]
+        DATA[("voices · photos<br/>memory.json<br/>patterns.json<br/>family.yaml · consent records")]
+        LLM["<b>AI brain</b> · 大腦<br/>Ollama, local by default<br/>預設跑在這台電腦上"]
     end
 
     subgraph OUT["☁️ Only if you choose it · 只有你選擇時才會出門"]
         CLOUD["<b>Cloud LLM</b><br/>conversation <b>text</b> only<br/>your own API key"]
-        TG["<b>Telegram</b><br/>alerts to family<br/>urgent rings · notice is silent"]
+        TG["<b>Telegram / LINE</b><br/>alerts to family<br/>urgent rings · notice is silent"]
     end
 
     BTN -- "audio 語音" --> WEB
@@ -90,12 +88,17 @@ have a deterministic check on the output, not just an instruction in the prompt.
 
 | | |
 |---|---|
-| `companion_web.py` | Serves both pages, runs STT, guardrails, memory, alerts |
-| `qwen_tts_api.py` | Voice cloning on an NVIDIA GPU, in WSL2 |
-| `xtts_cpu_api.py` | Voice cloning on CPU, plain Windows — same HTTP interface, drop-in |
-| `wm.py` | AudioSeal watermarking, shared by both voice services |
-| `lang/` | Interface text, guardrail keywords and personas per language |
-| `tests/` | Nine high-risk care scenarios run against the live model |
+| `companion_web.py` | Entry point (`python companion_web.py`); the code is in `companion/` |
+| `companion/app.py` | The web server: both pages, `/interact`, the family console endpoints |
+| `companion/guards.py` | The deterministic guardrails — no model involved, tested on every push |
+| `companion/config.py` | Reads `.env`, `conf.yaml` and the language packs; everything else reads from here |
+| `companion/llm.py` · `memory.py` · `family.py` · `notify.py` · `phrases.py` · `voice.py` | The brain, memory, family facts, alerts, fixed phrases and the voice client |
+| `companion/pages/` | The elder's screen and the family console, as plain HTML |
+| `voice_server.py` | Voice cloning: Qwen3-TTS on an NVIDIA GPU, XTTS on CPU — same HTTP interface, plain Windows, no WSL |
+| `wm.py` | AudioSeal watermarking, used by the voice server |
+| `lang/` | Guardrail keywords, personas and interface text per language. `zh-TW.yaml` is the base the others layer on |
+| `scripts/` | Start, stop and the watchdog (restarts a crashed service, tells the family if it stays down) |
+| `tests/` | Offline guardrail tests (CI) and the live-model safety scenarios |
 | `tools/privacy_scan.py` | Blocks personal data from reaching the repository, in CI |
 | `conf.yaml` | Which language, which brain, which persona — no code changes needed |
 

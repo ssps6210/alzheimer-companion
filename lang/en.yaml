@@ -1,10 +1,9 @@
 # English language pack.
 #
-# How this works: Traditional Chinese (zh-TW) is the source of truth, hard-coded in
-# companion_web.py. A language pack overrides three things — the engine's language
-# codes, the safety keyword lists, and the personas — plus a `ui` map applied to the
-# HTML at serve time. Anything you leave out simply falls back to Chinese, so a
-# partial translation still runs.
+# How this works: lang/zh-TW.yaml (Traditional Chinese) is the base, and this pack
+# is layered on top of it. A pack overrides the engine's language codes, the safety
+# keyword lists and the personas, plus a `ui` map applied to the HTML at serve time.
+# Anything you leave out falls back to Chinese, so a partial translation still runs.
 #
 # Enable in conf.yaml:
 #   language: en
@@ -14,7 +13,8 @@ name: English
 # ── Engine languages ────────────────────────────────────────────────────────
 asr_language: en            # faster-whisper language code
 tts_language: English       # Qwen3-TTS `language` argument
-tts_language_xtts: en       # XTTS-CPU language code
+tts_language_xtts: en       # XTTS language code
+edge_voice: en-US-GuyNeural # generic voice until the cloned one is ready
 
 # ── Care guardrails ─────────────────────────────────────────────────────────
 # These are matched against what the elder says and against what the model

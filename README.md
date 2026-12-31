@@ -51,7 +51,7 @@
 | **2** | 到 [**Releases**](https://github.com/ssps6210/alzheimer-companion/releases) 下載 `elder-companion.apk` 裝進平板 | 1 分鐘 |
 | **3** | 打開 App，掃一下電腦畫面上的 QR（或按「自動尋找」） | 10 秒 |
 
-沒有 NVIDIA 顯卡就改跑 `install_cpu.ps1`（純 Windows、免 WSL，家人的聲音一樣克隆，只是慢一點）。
+沒有 NVIDIA 顯卡也一樣跑 `install.ps1`：它會自動改裝 CPU 版的聲音，家人的聲音一樣是克隆的，只是慢一點。不需要 WSL。
 
 **不需要申請任何 API 金鑰。** 預設用跑在你自己電腦上的模型（Ollama），對話文字一個字都不出門。想換成更聰明的雲端模型也可以，見下方〈語言與大腦〉。
 

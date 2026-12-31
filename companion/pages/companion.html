@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>爺爺的小幫手</title>
+<style>
+/* 日系優雅簡約溫暖：原研哉／無印 — 和紙留白、墨色、柿色暖調；日/夜自動切換 */
+:root{
+  --bg1:#F3ECDD; --bg2:#EAE0CC;
+  --ink:#3B342A; --ink-soft:#8C8069;
+  --accent:#C0673B; --accent-deep:#A44A2B;
+  --surface:rgba(255,255,255,.42); --surface-reply:rgba(192,103,59,.12);
+  --line:rgba(59,52,42,.10); --btn-fg:#FBF6EC; --dot:rgba(59,52,42,.16);
+}
+body.night{
+  --bg1:#221E19; --bg2:#171410;
+  --ink:#ECE2D0; --ink-soft:#9C9078;
+  --accent:#D89A5B; --accent-deep:#C97B44;
+  --surface:rgba(255,255,255,.06); --surface-reply:rgba(216,154,91,.14);
+  --line:rgba(236,226,208,.10); --btn-fg:#241F18; --dot:rgba(236,226,208,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);
+  font-family:"Noto Serif TC","Songti TC","Source Han Serif TC","Yu Mincho","Hiragino Mincho ProN",serif;
+  height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  user-select:none;-webkit-tap-highlight-color:transparent;transition:color .8s ease;position:relative;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/></svg>");
+  mix-blend-mode:multiply;}
+body.night::before{mix-blend-mode:screen;opacity:.35}
+#clock{text-align:center;padding:4vh 0 0;line-height:1;z-index:1;
+  font-family:"Noto Sans TC","PingFang TC",-apple-system,sans-serif;
+  font-size:15vw;font-weight:200;letter-spacing:.02em;color:var(--ink);font-variant-numeric:tabular-nums;}
+#greet{text-align:center;font-size:5.4vw;color:var(--accent);letter-spacing:.28em;padding:1.4vh 0 .4vh;z-index:1;font-weight:500}
+#date{text-align:center;font-size:4.4vw;color:var(--ink-soft);letter-spacing:.16em;z-index:1}
+#mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;
+     align-items:center;gap:1.6vh;padding:0 8vw;overflow:hidden;z-index:1}
+#wave{display:flex;align-items:center;justify-content:center;gap:10px;height:46px}
+.bar{width:6px;height:8px;background:var(--dot);border-radius:3px;transition:height .09s ease}
+.bar.on{background:var(--accent)}
+#status{text-align:center;font-size:5.2vw;color:var(--ink-soft);min-height:1.5em;line-height:1.6;letter-spacing:.06em}
+#user-box{display:none;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:20px;
+  padding:1.6vh 5.5vw;font-size:4.4vw;color:var(--ink-soft);line-height:1.6;letter-spacing:.04em}
+#reply-box{display:none;max-width:100%;background:var(--surface-reply);border-radius:22px;
+  padding:2.2vh 5.5vw;font-size:5.4vw;color:var(--ink);line-height:1.65;letter-spacing:.04em;box-shadow:0 2px 20px rgba(0,0,0,.04)}
+#modeSw{display:flex;align-self:center;flex-shrink:0;margin:0 0 1.6vh;z-index:1;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px}
+#modeSw .ms{border:none;background:transparent;color:var(--ink-soft);font-family:inherit;
+  font-size:3.7vw;letter-spacing:.1em;padding:1vh 6.5vw;border-radius:999px;cursor:pointer;
+  transition:background .25s,color .25s;-webkit-tap-highlight-color:transparent}
+#modeSw .ms.active{background:var(--accent);color:var(--btn-fg);font-weight:600}
+#btn{
+  margin:0 6vw 3.5vh;height:13vh;min-height:112px;flex-shrink:0;z-index:1;
+  border:none;border-radius:30px;cursor:pointer;font-family:inherit;
+  font-size:7.4vw;font-weight:600;letter-spacing:.5em;text-indent:.5em;color:var(--btn-fg);background:var(--accent);
+  box-shadow:0 10px 30px rgba(160,74,43,.22),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .12s ease,background .3s ease,box-shadow .3s ease;
+}
+#btn:active{transform:scale(.985)}
+#btn.listening{background:var(--accent-deep);letter-spacing:.35em;box-shadow:0 0 0 8px rgba(164,74,43,.14),0 10px 30px rgba(164,74,43,.28)}
+#btn.processing{background:var(--ink-soft);color:var(--btn-fg);pointer-events:none;box-shadow:none;opacity:.85}
+#idle{position:fixed;inset:0;z-index:5;opacity:0;pointer-events:none;transition:opacity 1.6s ease;background:var(--bg2)}
+#idle.show{opacity:1;pointer-events:auto}
+.photo{position:absolute;inset:0;opacity:0;transition:opacity 2.4s ease;background-size:cover;background-position:center;
+  animation:kenburns 26s ease-in-out infinite alternate}
+.photo.on{opacity:1}
+@keyframes kenburns{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.14) translate(-2%,-2%)}}
+#idle::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.30) 100%)}
+#idle .hint{position:absolute;left:0;right:0;bottom:6vh;text-align:center;color:rgba(255,255,255,.82);
+  font-size:4.2vw;letter-spacing:.2em;z-index:2;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div id="idle">
+  <div class="photo" style="background:linear-gradient(135deg,#caa87e,#9c7b52)"></div>
+  <div class="photo" style="background:linear-gradient(135deg,#b98c6a,#7d5a44)"></div>
+  <div class="photo" style="background:linear-gradient(135deg,#a89e86,#6f6a56)"></div>
+  <div class="hint">〈 爺爺的老照片 · 碰一下就回來 〉</div>
+</div>
+<div id="clock">--:--</div>
+<div id="greet"></div>
+<div id="date"></div>
+<div id="mid">
+  <div id="wave"><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+  <div id="status">我在這裡陪你</div>
+  <div id="user-box"></div>
+  <div id="reply-box"></div>
+</div>
+<div id="modeSw">
+  <button class="ms" data-mode="hold">按住說話</button>
+  <button class="ms" data-mode="auto">自動說話</button>
+</div>
+<button id="btn">按住說話</button>
+
+<script>
+/* ── 時鐘 + 早午晚安 + 自動日夜（18:00–06:00 暖夜） ── */
+const DAYS=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+function tick(){
+  const n=new Date(),h=n.getHours(),m=n.getMinutes();
+  document.getElementById('clock').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+  document.getElementById('date').textContent=
+    n.getFullYear()+'年'+(n.getMonth()+1)+'月'+n.getDate()+'日　'+DAYS[n.getDay()];
+  document.getElementById('greet').textContent=
+    h<5?'夜深了':h<11?'早安　爺爺':h<14?'午安　爺爺':h<18?'午後好':'晚安　爺爺';
+  document.body.classList.toggle('night', h>=18||h<6);
+}
+setInterval(tick,1000);tick();
+
+/* ── 元件 + 模式（按住說話 / 自動連續對話） ── */
+const btn=document.getElementById('btn'),statusEl=document.getElementById('status');
+const userBox=document.getElementById('user-box'),replyBox=document.getElementById('reply-box');
+const bars=document.querySelectorAll('.bar');
+let mode=localStorage.getItem('talkMode')||'__DEFAULT_MODE__';  // 家人於 Setup 台設預設；本機切換覆蓋
+let autoOn=false;                                               // 自動連續對話 session
+let noSpeech=0;                                                 // auto：連續「沒聽到話」次數（防雜訊無限迴圈）
+const VAD_ON=0.02, SILENCE_MS=1400, NOSPEECH_MS=8000, NOSPEECH_MAX=4;  // 靜音偵測：停頓自動送 / 無語自動結束
+let vad={speech:false,lastVoice:0,start:0};
+let ctx,stream,proc,src,recording=false,chunks=[];
+let pressed=false;   // hold：實體按著中（getUserMedia await 期間放開，也要被 startRec 看到）
+let micBusy=false;   // 麥克風初始化/喚醒 await 中：擋重入（否則第二次呼叫會在 proc 建好前用到它）
+
+function btnLabel(s){
+  if(mode==='auto')return s==='listening'?'我在聽…':s==='processing'?'請稍候…':autoOn?'點一下　結束':'開始說話';
+  return s==='listening'?'放開　送出':s==='processing'?'請稍候…':'按住說話';
+}
+function setUI(state,msg){statusEl.textContent=msg;btn.className=state;btn.textContent=btnLabel(state);}
+
+const msBtns=document.querySelectorAll('#modeSw .ms');
+function paintMode(){
+  msBtns.forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  if(!autoOn&&!recording&&btn.className!=='processing')
+    setUI('', mode==='auto'?'點一下下面，就能開始聊天':'我在這裡陪你');
+}
+msBtns.forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation(); if(autoOn||recording)endAuto();   // recording：按住錄音中切模式也要收掉，否則 recording 卡死
+  mode=b.dataset.mode; localStorage.setItem('talkMode',mode); paintMode();
+}));
+
+/* ── 閒置 → 爺爺老照片慢速輪播（懷舊療法）；photos/ 沒照片就用暖色占位 ── */
+const IDLE_MS=75000;
+let idleTimer,photoTimer,pi=0;
+const idle=document.getElementById('idle');
+let photos=idle.querySelectorAll('.photo');
+fetch('/photos').then(r=>r.json()).then(a=>{
+  if(Array.isArray(a)&&a.length){
+    idle.querySelectorAll('.photo').forEach(p=>p.remove());
+    const hint=idle.querySelector('.hint');
+    a.forEach(u=>{const d=document.createElement('div');d.className='photo';d.style.backgroundImage='url('+u+')';idle.insertBefore(d,hint);});
+    photos=idle.querySelectorAll('.photo');
+  }
+}).catch(()=>{});
+function showIdle(){
+  if(autoOn||btn.className){resetIdle();return;}   // 對話進行中不跳懷舊層
+  idle.classList.add('show');
+  photos.forEach((p,i)=>p.classList.toggle('on',i===0));pi=0;
+  clearInterval(photoTimer);
+  photoTimer=setInterval(()=>{photos[pi].classList.remove('on');pi=(pi+1)%photos.length;photos[pi].classList.add('on');},8000);
+}
+function hideIdle(){idle.classList.remove('show');clearInterval(photoTimer);}
+function resetIdle(){hideIdle();clearTimeout(idleTimer);idleTimer=setTimeout(showIdle,IDLE_MS);}
+['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true}));
+idle.addEventListener('pointerdown',hideIdle);
+resetIdle();
+
+/* ── 錄音管線（真）：按住錄音，自動模式加 VAD 靜音偵測 ── */
+async function startRec(){
+  if(recording||micBusy||btn.classList.contains('processing'))return;
+  micBusy=true;
+  try{
+    if(!ctx){
+      ctx=new(window.AudioContext||window.webkitAudioContext)();
+      stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+      src=ctx.createMediaStreamSource(stream);
+      proc=ctx.createScriptProcessor(4096,1,1);
+      src.connect(proc);proc.connect(ctx.destination);
+    }
+    if(ctx.state==='suspended'){await ctx.resume();}
+  }catch(err){
+    console.error('mic init failed',err);
+    try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(_){}
+    try{ctx&&ctx.close();}catch(_){}   // 不關會累積 AudioContext（瀏覽器有上限），拒絕幾次後就再也開不了
+    ctx=null;stream=null;proc=null;src=null;recording=false;autoOn=false;micBusy=false;
+    setUI('','請允許麥克風，再按一次');return;
+  }
+  micBusy=false;
+  // await（權限框/喚醒）期間使用者已放開（hold）或已點結束（auto）→ 不能開錄，否則錄音收不掉
+  if(mode==='auto'?!autoOn:!pressed){paintMode();return;}
+  chunks=[];recording=true;
+  vad={speech:false,lastVoice:performance.now(),start:performance.now()};
+  setUI('listening', mode==='auto'?'我在聽…（再點一下就結束）':'錄音中...');
+  proc.onaudioprocess=e=>{
+    if(!recording)return;
+    chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    const last=chunks[chunks.length-1];
+    const rms=Math.sqrt(last.reduce((s,x)=>s+x*x,0)/last.length);
+    bars.forEach(b=>{b.style.height=Math.min(8+rms*500,44)+'px';b.classList.toggle('on',rms>.008);});
+    if(mode==='auto'&&autoOn){                       // VAD：說完停頓自動送出，一直沒說話自動結束
+      const now=performance.now();
+      if(rms>VAD_ON){vad.speech=true;vad.lastVoice=now;}
+      if(vad.speech&&now-vad.lastVoice>SILENCE_MS){stopRec();}
+      else if(!vad.speech&&now-vad.start>NOSPEECH_MS){endAuto();}
+    }
+  };
+}
+
+async function stopRec(){
+  if(!recording)return;
+  recording=false;proc.onaudioprocess=null;
+  bars.forEach(b=>{b.style.height='8px';b.classList.remove('on');});
+  if(chunks.length<4){ if(mode==='auto'&&autoOn){autoNothing();}else setUI('','請再說一次'); return; }
+
+  const total=chunks.reduce((n,c)=>n+c.length,0);
+  const merged=new Float32Array(total);
+  let off=0;chunks.forEach(c=>{merged.set(c,off);off+=c.length;});
+
+  // Resample to 16kHz if device uses different rate (iOS=44100, Android=48000)
+  const srcRate=ctx.sampleRate;let pcm=merged;
+  if(srcRate!==16000){
+    const ratio=srcRate/16000,outLen=Math.floor(merged.length/ratio);
+    pcm=new Float32Array(outLen);
+    for(let i=0;i<outLen;i++){
+      const j=i*ratio,j0=Math.floor(j),j1=Math.min(j0+1,merged.length-1);
+      pcm[i]=merged[j0]+(merged[j1]-merged[j0])*(j-j0);
+    }
+  }
+  const i16=new Int16Array(pcm.length);
+  for(let i=0;i<pcm.length;i++)i16[i]=Math.max(-32768,Math.min(32767,pcm[i]*32768));
+
+  setUI('processing', mode==='auto'?'讓我想想…':'識別中...');
+  userBox.style.display='none';replyBox.style.display='none';
+
+  const ctrl=new AbortController();
+  // Injected from config: > backend worst case so the client never aborts a request the server is still completing.
+  const tid=setTimeout(()=>ctrl.abort(),__CLIENT_TIMEOUT_MS__);
+  try{
+    const res=await fetch('/interact',{method:'POST',signal:ctrl.signal,
+      headers:{'Content-Type':'application/octet-stream'},body:i16.buffer});
+    clearTimeout(tid);
+    if(res.status===204){ if(mode==='auto'&&autoOn){autoNothing();}else setUI('','沒聽清楚，再說一次'); return; }
+    const ct=res.headers.get('content-type')||'';
+    if(ct.includes('audio')){
+      noSpeech=0;
+      const ut=decodeURIComponent(res.headers.get('X-User-Text')||'');
+      const rt=decodeURIComponent(res.headers.get('X-Reply-Text')||'');
+      if(ut){userBox.textContent='你：'+ut;userBox.style.display='block';}
+      if(rt){replyBox.textContent=rt;replyBox.style.display='block';}
+      setUI('','回應中...');
+      const blob=await res.blob();
+      const url=URL.createObjectURL(blob);
+      const aud=new Audio(url);
+      aud.onended=()=>{URL.revokeObjectURL(url);endTurn();};
+      aud.onerror=()=>{URL.revokeObjectURL(url);endTurn();};
+      aud.play().catch(()=>{ctx.resume().then(()=>aud.play())        // Android 有時要先 unlock
+        .catch(()=>{URL.revokeObjectURL(url);endTurn();});});        // 再失敗也要收尾，別卡在「回應中」
+    }else{
+      const d=await res.json();
+      if(d.type==='no_speech'){ if(mode==='auto'&&autoOn){autoNothing();}else setUI('','沒聽清楚，請靠近麥克風再說一次'); }
+      else if(d.reply){replyBox.textContent=d.reply;replyBox.style.display='block';endTurn();}
+    }
+  }catch(e){
+    clearTimeout(tid);console.error(e);
+    if(mode==='auto')autoOn=false;
+    setUI('',e.name==='AbortError'?'回應太慢，請重試':'連線錯誤，請重試');
+  }
+}
+
+/* ── 自動連續對話控制 ── */
+function endTurn(){ if(recording)return;   // 回覆還在播時爺爺已按著在講下一句 → 別把 listening 蓋掉
+  if(mode==='auto'&&autoOn){autoRelisten();} else setUI('', mode==='auto'?'點一下下面，就能開始聊天':'請說話'); }
+function autoRelisten(){ if(!autoOn)return; setTimeout(()=>{ if(autoOn&&!recording)startRec(); },300); }   // 回覆播完自動再聽
+function autoNothing(){  // auto 送出但沒聽到話：連續太多次就休息，避免雜訊造成無限「錄→送→再錄」
+  if(++noSpeech>=NOSPEECH_MAX){endAuto();setUI('','我先休息一下，想聊天再按一下');}
+  else {setUI('','沒聽清楚，我再聽一次');autoRelisten();}   // 必須先清掉 processing class，否則 startRec 會被它擋住 → 卡死在「請稍候…」
+}
+function startAuto(){ autoOn=true; noSpeech=0; resetIdle(); userBox.style.display='none';replyBox.style.display='none'; startRec(); }
+function endAuto(){ autoOn=false; if(recording){recording=false; if(proc)proc.onaudioprocess=null;}
+  bars.forEach(b=>{b.style.height='8px';b.classList.remove('on');}); paintMode(); }
+
+/* ── 按鈕依模式分派：hold=按住錄音；auto=點一下開始／結束 ── */
+function onPress(){ pressed=true; if(mode==='auto'){ autoOn?endAuto():startAuto(); } else startRec(); }
+function onRelease(){ pressed=false; if(mode!=='auto')stopRec(); }
+btn.addEventListener('touchstart',e=>{e.preventDefault();onPress();},{passive:false});
+btn.addEventListener('touchend',e=>{e.preventDefault();onRelease();},{passive:false});
+btn.addEventListener('touchcancel',onRelease);      // 來電/通知欄中斷觸控只發 touchcancel，不收會一直錄音
+btn.addEventListener('mousedown',onPress);
+document.addEventListener('mouseup',onRelease);     // 滑鼠移出按鈕才放開，掛在 btn 上會漏接 → 一直錄音
+btn.addEventListener('contextmenu',e=>e.preventDefault());
+
+paintMode();
+</script>
+</body>
+</html>

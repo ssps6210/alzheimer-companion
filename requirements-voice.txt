@@ -1,0 +1,6 @@
+# voice_server.py（:50000）：家人的聲音（克隆）＋ AI 浮水印
+# install.ps1 會依有沒有 NVIDIA 顯卡，先裝對的 torch 和引擎，再裝這份：
+#   顯卡：torch（CUDA 版，從 download.pytorch.org 裝）＋ qwen-tts
+#   CPU ：torch（CPU 版）＋ coqui-tts（XTTS-v2，模型為 CPML 授權，僅限非商業用途）
+soundfile
+audioseal             # AI 浮水印（裝不了會自動略過，克隆聲仍可用但不標記）

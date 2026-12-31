@@ -19,14 +19,13 @@
 | **Free disk** | **30 GB** | **50 GB+ SSD** |
 | **OS** | Windows 10 (2004+) / 11 | Windows 11 |
 
-**No NVIDIA card?** There is a CPU build. The family voice is still cloned and
-everything still stays on your machine — it is just slower, and you skip WSL
-entirely. Use `install_cpu.ps1` wherever this guide says `install.ps1`, and
-`一鍵啟動_CPU版.bat` instead of `一鍵啟動.bat`. You can also skip step 1.2.
+**No NVIDIA card?** Follow exactly the same steps: `install.ps1` notices and
+installs the CPU voice instead. The family voice is still cloned and everything
+still stays on your machine. It is just slower.
 
 ---
 
-## 1. Three things to set up first (once each)
+## 1. Two things to set up first (once each)
 
 ### 1.1 Install Python
 Download **Python 3.10 or newer** from <https://www.python.org/downloads/>. During
@@ -34,19 +33,7 @@ setup, **tick "Add python.exe to PATH"** at the bottom.
 
 > Miss that tick and you will later see "python not found". Reinstall and tick it.
 
-### 1.2 Install WSL — GPU build only
-WSL is Linux running inside Windows; the voice cloning uses it. *CPU build users:
-skip this.*
-
-1. Search the Start menu for **PowerShell** → right-click → **Run as administrator**
-2. Paste this and press Enter:
-   ```
-   wsl --install -d Ubuntu-22.04
-   ```
-3. It will ask you to **restart**. After restarting you may be asked to pick a
-   Linux username and password — anything you'll remember is fine.
-
-### 1.3 Set up the AI (pick one)
+### 1.2 Set up the AI (pick one)
 
 **① A local model — the default. No key, and the conversation stays home.**
 Install Ollama from <https://ollama.com>, then run one line in PowerShell:
@@ -81,13 +68,13 @@ Open the unzipped folder, click the **address bar** in File Explorer, type
 ```
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
-It checks your environment, installs the Windows dependencies, sets up the WSL
-voice environment (**several GB — expect 20–40 minutes**) and copies the config
-files.
+It checks your environment and graphics card, installs the app and the voice
+cloning (**several GB — expect 20–40 minutes**), copies the config files, and
+pulls the local AI if Ollama is installed.
 
 ### 2.4 Add your key — only if you chose the cloud
-Open `.env` in the folder with Notepad, replace the placeholder with the
-`nvapi-…` string you copied, and **save**. Skip this for a local model.
+Open `.env` in the folder with Notepad, find the `# NVIDIA_API_KEY=` line,
+delete the leading `# `, paste the `nvapi-…` string after `=`, and **save**. Skip this for a local model.
 
 ### 2.5 Start it
 Double-click **`一鍵啟動.bat`**. First start loads the models, about 1–2 minutes,
@@ -168,15 +155,9 @@ screen" so it opens like an app.
 Python isn't installed, or "Add to PATH" wasn't ticked. Reinstall with that
 ticked, **open a new PowerShell**, and try again.
 
-**`wsl --install` fails or does nothing**
-Make sure PowerShell is running **as administrator** and Windows is recent enough
-(Win10 2004+ / Win11). **Restart after installing.** If it still fails: Control
-Panel → Turn Windows features on or off → tick **Windows Subsystem for Linux**
-and **Virtual Machine Platform**, then restart.
-
-**install.ps1 says it cannot see the GPU**
-Update your graphics driver from GeForce's site (a WSL-capable version). Or use
-the CPU build — `install_cpu.ps1`.
+**You have an NVIDIA card but install.ps1 says you don't**
+Update your graphics driver from GeForce's site (it ships `nvidia-smi`), then run
+install.ps1 again. Or just carry on: the CPU voice is still cloned, only slower.
 
 **It works, but the voice is generic rather than the family member's**
 Either the voice isn't set yet (do section 3), or the cloning service is still

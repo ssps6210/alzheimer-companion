@@ -1,14 +1,13 @@
-# Windows 端 companion（companion_web.py, :8080）— 大腦串接 + STT + 前端 + /setup
-# 安裝：python -m venv venv && venv\Scripts\pip install -r requirements.txt
-# （語音克隆 Qwen 跑在 WSL2，依賴另見 scripts/_install_wsl.sh）
+# companion_web.py（:8080）：網頁、語音辨識、護欄、記憶、通知
+# 聲音克隆另見 requirements-voice.txt；兩份都由 install.ps1 自動安裝。
 fastapi
 uvicorn
 python-multipart      # FastAPI 的 Form/File 上傳（/setup 上傳音色、固定句）
 faster-whisper        # 本地語音辨識（STT）
 av                    # 解碼上傳音檔（wav/mp3/m4a），faster-whisper 也用
-edge-tts              # 備援 TTS（克隆聲失敗時的通用聲）
+edge-tts              # 備援 TTS（克隆聲還沒好時的通用聲）
 requests
 numpy
-pyyaml                # 讀 conf.yaml（沒有的話用內建預設）
-zeroconf               # App「自動尋找電腦」用的 mDNS 廣播（沒裝也不影響其他功能，只是要手動輸入網址）
-qrcode                 # /setup 頁的連線 QR code（沒裝該端點回 501，頁面退回純文字網址+複製）
+pyyaml                # conf.yaml、語言包、家庭事實表
+zeroconf              # App「自動尋找電腦」用的 mDNS 廣播（沒裝也能用，只是要手動輸入網址）
+qrcode                # /setup 頁的連線 QR code（沒裝就退回純文字網址）

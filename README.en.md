@@ -48,7 +48,7 @@ An elder presses **one big button** and speaks. It answers in **a voice you chos
 | **2** | Grab `elder-companion.apk` from [**Releases**](https://github.com/ssps6210/alzheimer-companion/releases) and install it on the tablet | 1 minute |
 | **3** | Open the app, scan the QR on your computer screen (or tap "find automatically") | 10 seconds |
 
-No NVIDIA GPU? Run `install_cpu.ps1` instead — plain Windows, no WSL, same cloned family voice, just slower.
+No NVIDIA GPU? Run the same `install.ps1`: it detects that and installs the CPU voice instead. Same cloned family voice, just slower. No WSL either way.
 
 **No API key required.** By default it uses a model running on your own computer (via Ollama), so not a word of the conversation leaves the house. You can switch to a cloud model for sharper replies — see *Language and the AI* below.
 
