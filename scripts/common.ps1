@@ -27,8 +27,9 @@ function Start-Py($script, $log) {
 function Start-Companion { Start-Py 'companion_web.py' 'server' }
 function Start-Voice     { Start-Py 'voice_server.py'  'voice' }
 
-function Get-Health($port) {
-    try { return Invoke-RestMethod "http://localhost:$port/health" -TimeoutSec 5 } catch { return $null }
+function Get-Health($port, $path = 'health', $timeout = 20) {
+    # companion 的 /health 會真的問一次大腦，要好幾秒；等太短會把正常的服務當成當掉
+    try { return Invoke-RestMethod "http://localhost:$port/$path" -TimeoutSec $timeout } catch { return $null }
 }
 
 function Wait-Until($seconds, [scriptblock]$ok) {

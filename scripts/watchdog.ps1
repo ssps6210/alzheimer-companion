@@ -22,7 +22,9 @@ $voiceFails = 0; $voiceNotified = $false
 
 while ($true) {
     # ── companion：沒有它長輩完全無法對話 ──
-    $h = Get-Health 8080
+    # 用 /ready：只看程式活著、語音辨識載好了沒。連續兩次沒回應才算掛，避開一時卡頓
+    $h = Get-Health 8080 'ready' 10
+    if (-not ($h -and $h.whisper.loaded)) { Start-Sleep -Seconds 10; $h = Get-Health 8080 'ready' 10 }
     if (-not ($h -and $h.whisper.loaded)) {
         $compFails++
         Log "companion 無回應（連續 $compFails 次）→ 重啟"
@@ -41,7 +43,8 @@ while ($true) {
 
     # ── 家人的聲音：掉了還有通用聲，對話不中斷，但聲音不再像家人 ──
     # 服務有在跑、只是家人還沒上傳聲音，不算故障（重啟也沒用）
-    $v = Get-Health 50000
+    $v = Get-Health 50000 'health' 10
+    if (-not $v) { Start-Sleep -Seconds 10; $v = Get-Health 50000 'health' 10 }
     if (-not $v) {
         $voiceFails++
         Log "家人的聲音(:50000) 無回應（連續 $voiceFails 次）→ 重啟（期間走通用聲）"

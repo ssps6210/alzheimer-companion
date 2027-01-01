@@ -14,7 +14,7 @@ else                 { Write-Host '[1/3] companion 已在執行' -ForegroundColo
 
 # 先等語音辨識載完再起聲音服務：兩個模型同時載會搶爆 8GB 顯存（錯開尖峰）
 Write-Host '[2/3] 等待語音辨識載入（首次約 30-60 秒）...' -ForegroundColor Yellow
-Wait-Until 120 { $h = Get-Health 8080; $h -and $h.whisper.loaded } | Out-Null
+Wait-Until 120 { $h = Get-Health 8080 'ready' 5; $h -and $h.whisper.loaded } | Out-Null
 
 if (Start-Voice) { Write-Host '[3/3] 啟動 家人的聲音（首次會下載模型，請耐心）...' -ForegroundColor Yellow }
 else             { Write-Host '[3/3] 家人的聲音已在執行' -ForegroundColor DarkGray }

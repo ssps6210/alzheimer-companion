@@ -198,6 +198,13 @@ async def health():
             "llm_is_local": llm.IS_LOCAL, "llm_key_env": llm.KEY_ENV}
 
 
+@app.get("/ready")
+async def ready():
+    """給看門狗用的輕量檢查：只看程式活著、語音辨識載好了沒，不去問大腦和聲音服務。
+    /health 會真的呼叫大腦，一次要好幾秒，看門狗拿它判斷生死會把好好的服務誤殺。"""
+    return {"whisper": {"loaded": whisper is not None}}
+
+
 @app.post("/reload-phrases")
 async def reload_phrases():
     phrases.load()
