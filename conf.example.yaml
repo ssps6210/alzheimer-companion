@@ -51,7 +51,7 @@ llm:                          # 大腦
 tts:                          # 家人的聲音（voice_server.py）
   engine: auto                # auto：有顯卡且裝了 qwen-tts 用 Qwen3-TTS，否則 XTTS（CPU）；也可寫 qwen／xtts
   url: http://localhost:50000
-  # timeout: 40               # 等克隆聲最多幾秒；不寫的話顯卡 40、CPU 90
+  # timeout: 60               # 等克隆聲最多幾秒；不寫的話顯卡 60、CPU 90
   # edge_voice: zh-TW-YunJheNeural   # 克隆聲還沒好時的通用聲；不寫就用語言包的
 
 memory:

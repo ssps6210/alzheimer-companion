@@ -139,8 +139,9 @@ ASR_HOTWORDS = " ".join(str(w) for w in (_asr.get("hotwords") or []) if w)
 
 # ── 聲音服務 ──
 TTS_BASE = CFG["tts"]["url"].rstrip("/")
-# CPU 上克隆一句要十幾秒，顯卡幾秒；逾時要比最慢的情況長，不然長輩永遠聽不到克隆聲
-TTS_TIMEOUT = int(CFG["tts"]["timeout"] or (40 if _on_gpu else 90))
+# 逾時要比最慢的情況長，不然長輩永遠聽不到克隆聲。8GB 顯卡同時放 Whisper、Qwen、
+# Ollama 時實測一句要 30-40 秒；CPU 上 XTTS 也差不多
+TTS_TIMEOUT = int(CFG["tts"]["timeout"] or (60 if _on_gpu else 90))
 EDGE_VOICE = CFG["tts"]["edge_voice"] or LANG.get("edge_voice") or "zh-TW-YunJheNeural"
 # 兩種格式都送：Qwen 吃 "Chinese"／"English"，XTTS 吃 "zh-cn"／"en"
 TTS_LANG = LANG.get("tts_language") or ""
