@@ -4,7 +4,7 @@ fastapi
 uvicorn
 python-multipart      # FastAPI 的 Form/File 上傳（/setup 上傳音色、固定句）
 faster-whisper        # 本地語音辨識（STT）
-av                    # 解碼上傳音檔（wav/mp3/m4a），faster-whisper 也用
+av<19                 # 解碼上傳音檔；av 19 跟 faster-whisper 1.2 不相容（decode_audio 會報 metadata_errors）
 edge-tts              # 備援 TTS（克隆聲還沒好時的通用聲）
 requests
 numpy
